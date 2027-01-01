@@ -1,4 +1,4 @@
-const CACHE_NAME = "mgt-cache-v2";
+const CACHE_NAME = "mgt-cache-v3";
 const ASSETS = [
   "./mgt.html",
   "./manifest.webmanifest"
@@ -19,9 +19,8 @@ self.addEventListener("activate", (event) => {
       Promise.all(
         keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -31,20 +30,23 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (event.request.mode === "navigate") {
-    event.respondWith(
-      caches.match("./mgt.html").then((cached) => {
-        const networkFetch = fetch(event.request)
-          .then((response) => {
-            if (response && response.status === 200) {
-              const copy = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put("./mgt.html", copy));
-            }
-            return response;
-          })
-          .catch(() => cached || Response.error());
+    const isMgtPage = url.pathname.endsWith("/mgt.html") || url.pathname === "/mgt.html";
 
-        return cached || networkFetch;
-      })
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200 && isMgtPage) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("./mgt.html", copy));
+          }
+          return response;
+        })
+        .catch(async () => {
+          if (isMgtPage) {
+            return (await caches.match("./mgt.html")) || Response.error();
+          }
+          return (await caches.match(event.request)) || Response.error();
+        })
     );
     return;
   }

@@ -112,6 +112,7 @@
       text-decoration: none;
       padding: 0.4rem 0.75rem;
       border-radius: var(--radius-sm);
+      cursor: pointer;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
@@ -794,11 +795,15 @@
       function syncTopNavLink() {
         const inGame = !gameView.classList.contains("hidden");
         if (inGame) {
-          topBackLink.href = "#setup";
+          topBackLink.removeAttribute("href");
+          topBackLink.setAttribute("role", "button");
+          topBackLink.setAttribute("tabindex", "0");
           topBackLink.innerHTML = "&larr; Back to Setup";
           topBackLink.setAttribute("aria-label", "Back to Setup");
         } else {
-          topBackLink.href = RESOURCES_URL;
+          topBackLink.setAttribute("href", RESOURCES_URL);
+          topBackLink.removeAttribute("role");
+          topBackLink.removeAttribute("tabindex");
           topBackLink.innerHTML = "&larr; Back to Resources";
           topBackLink.setAttribute("aria-label", "Back to Resources");
         }
@@ -806,6 +811,13 @@
 
       topBackLink.addEventListener("click", (e) => {
         if (!gameView.classList.contains("hidden")) {
+          e.preventDefault();
+          returnToSetup();
+        }
+      });
+
+      topBackLink.addEventListener("keydown", (e) => {
+        if (!gameView.classList.contains("hidden") && (e.key === "Enter" || e.key === " ")) {
           e.preventDefault();
           returnToSetup();
         }
@@ -1160,7 +1172,7 @@
       }
 
       function returnToSetup() {
-        stopLoop();
+        resetRafState();
         document.body.classList.remove("game-active");
         gameView.classList.add("hidden");
         setupView.classList.remove("hidden");
@@ -1169,7 +1181,7 @@
       }
 
       function initializeMatch(names, timesMs) {
-        stopLoop();
+        resetRafState();
 
         state.players = names.map((name, idx) => ({
           id: idx,
@@ -1180,7 +1192,6 @@
         state.activeIndex = -1;
         state.isPaused = false;
         state.isFinished = false;
-        state.lastTimestamp = null;
 
         buildPlayerCards();
         updateAllCardsUI();
@@ -1294,7 +1305,7 @@
           state.lastTimestamp = performance.now();
           startLoop();
         } else {
-          stopLoop();
+          resetRafState();
         }
 
         updateAllCardsUI();
@@ -1304,7 +1315,7 @@
       function finishGame() {
         state.isFinished = true;
         state.isPaused = false;
-        stopLoop();
+        resetRafState();
         updateAllCardsUI();
         updateStatusUI();
       }
@@ -1399,13 +1410,7 @@
       /* -----------------------------
          High-Precision Timer Loop
       ------------------------------ */
-      function startLoop() {
-        if (state.rafId !== null) return;
-        state.lastTimestamp = performance.now();
-        state.rafId = requestAnimationFrame(tick);
-      }
-
-      function stopLoop() {
+      function resetRafState() {
         if (state.rafId !== null) {
           cancelAnimationFrame(state.rafId);
           state.rafId = null;
@@ -1413,9 +1418,15 @@
         state.lastTimestamp = null;
       }
 
+      function startLoop() {
+        resetRafState();
+        state.lastTimestamp = performance.now();
+        state.rafId = requestAnimationFrame(tick);
+      }
+
       function tick(now) {
         if (state.isPaused || state.isFinished) {
-          stopLoop();
+          resetRafState();
           return;
         }
 
@@ -1437,12 +1448,41 @@
 
         if (!state.isFinished && !state.isPaused) {
           state.rafId = requestAnimationFrame(tick);
+        } else {
+          resetRafState();
         }
       }
 
       document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && !state.isPaused && !state.isFinished && state.activeIndex !== -1) {
-          state.lastTimestamp = performance.now();
+        if (document.hidden) {
+          resetRafState();
+        } else if (!state.isPaused && !state.isFinished && state.activeIndex !== -1) {
+          startLoop();
+        }
+      });
+
+      window.addEventListener("pagehide", () => {
+        resetRafState();
+        if (!gameView.classList.contains("hidden") && state.activeIndex !== -1 && !state.isFinished) {
+          state.isPaused = true;
+          updateAllCardsUI();
+          updateStatusUI();
+        }
+      });
+
+      window.addEventListener("pageshow", (event) => {
+        syncTopNavLink();
+        if (event.persisted) {
+          resetRafState();
+          if (!gameView.classList.contains("hidden")) {
+            document.body.classList.add("game-active");
+            updateAllCardsUI();
+            updateStatusUI();
+            requestAnimationFrame(updateOptimalGridLayout);
+          } else {
+            document.body.classList.remove("game-active");
+            renderSetupPlayers();
+          }
         }
       });
 
