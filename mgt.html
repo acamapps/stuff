@@ -6,7 +6,13 @@
   <title>Multiplayer Game Timer</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f4f6f9'/%3E%3Ccircle cx='32' cy='36' r='22' fill='%232563eb'/%3E%3Ccircle cx='32' cy='36' r='17' fill='%23ffffff'/%3E%3Crect x='26' y='6' width='12' height='6' rx='2' fill='%231f2937'/%3E%3Cpath d='M32 36V24M32 36l9 5' stroke='%231f2937' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='36' r='22' fill='%232563eb'/%3E%3Ccircle cx='32' cy='36' r='17' fill='%23ffffff'/%3E%3Crect x='26' y='6' width='12' height='6' rx='2' fill='%231f2937'/%3E%3Cpath d='M32 36V24M32 36l9 5' stroke='%231f2937' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&display=swap" rel="stylesheet" />
   <style>
     /* Reset & Base Design Tokens */
     *, *::before, *::after {
@@ -137,12 +143,6 @@
       line-height: 1.2;
     }
 
-    header p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      margin-top: 0.25rem;
-    }
-
     /* Utility Classes */
     .hidden {
       display: none !important;
@@ -155,7 +155,7 @@
       padding: 2rem;
       box-shadow: var(--shadow-md);
       border: 1px solid #e5e7eb;
-      max-width: 600px;
+      max-width: 680px;
       width: 100%;
       margin: 0 auto;
     }
@@ -164,7 +164,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 1rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.25rem;
     }
 
     @media (max-width: 520px) {
@@ -206,14 +206,33 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
 
-    .split-hint {
+    .split-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
       font-size: 0.85rem;
       color: var(--text-muted);
       background: #f3f4f6;
-      padding: 0.6rem 0.9rem;
+      padding: 0.65rem 0.9rem;
       border-radius: var(--radius-sm);
       margin-bottom: 1.25rem;
-      text-align: center;
+    }
+
+    .reset-splits-btn {
+      background: #ffffff;
+      border: 1px solid var(--border-neutral);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.28rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .reset-splits-btn:hover {
+      background: #e5e7eb;
     }
 
     .players-section-title {
@@ -225,9 +244,96 @@
 
     .player-names-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 0.75rem;
       margin-bottom: 1.75rem;
+    }
+
+    .player-setup-row {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .player-time-adjust {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .player-time-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .player-time-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .delta-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .delta-pill.positive {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+
+    .delta-pill.negative {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    .adj-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .adj-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--border-neutral);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .adj-btn:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .adj-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
     }
 
     .error-banner {
@@ -378,7 +484,6 @@
       overflow: hidden;
     }
 
-    /* Active Card - Light Green */
     .player-card.active {
       background-color: var(--active-bg);
       border-color: var(--active-border);
@@ -387,14 +492,12 @@
       cursor: pointer;
     }
 
-    /* Inactive Card - Light Red */
     .player-card.inactive {
       background-color: var(--inactive-bg);
       border-color: var(--inactive-border);
       color: var(--inactive-text);
     }
 
-    /* Expired Card */
     .player-card.expired {
       background-color: var(--expired-bg);
       border-color: var(--expired-border);
@@ -448,9 +551,9 @@
     }
 
     .player-clock {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-family: "Rubik Mono One", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: clamp(1.1rem, 6vw, 9rem);
-      font-weight: 800;
+      font-weight: 400;
       letter-spacing: 0.01em;
       font-variant-numeric: tabular-nums;
       line-height: 1;
@@ -529,9 +632,9 @@
     }
 
     .total-time-value {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size: clamp(1.25rem, 2.5vw, 1.7rem);
-      font-weight: 800;
+      font-family: "Rubik Mono One", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+      font-weight: 400;
       color: var(--text-main);
       font-variant-numeric: tabular-nums;
       line-height: 1;
@@ -560,9 +663,9 @@
 </head>
 <body>
   <div class="container">
-    <nav class="top-nav" aria-label="Back">
-      <a href="https://acamapps.github.io/stuff/index.html" class="back-link">
-        &larr; Back
+    <nav class="top-nav" aria-label="Navigation">
+      <a id="top-back-link" href="https://acamapps.github.io/stuff/index.html" class="back-link">
+        &larr; Back to Resources
       </a>
     </nav>
 
@@ -598,14 +701,13 @@
         </div>
       </div>
 
-      <div id="split-hint" class="split-hint">
-        Each player starts with <strong>05:00</strong>
+      <div id="split-summary" class="split-summary">
+        <span id="split-hint">Total: <strong>10:00</strong> across 2 players</span>
+        <button id="reset-splits-btn" class="reset-splits-btn" type="button">Reset splits</button>
       </div>
 
-      <div class="players-section-title">Player Names</div>
-      <div id="player-names-container" class="player-names-grid">
-        <!-- Dynamically populated name inputs -->
-      </div>
+      <div class="players-section-title">Player Names &amp; Time Adjustments</div>
+      <div id="player-names-container" class="player-names-grid"></div>
 
       <button id="start-game-btn" class="btn btn-primary" type="button">
         Start Game
@@ -621,9 +723,7 @@
         <button id="new-game-btn" class="btn btn-secondary" type="button">Setup / New Game</button>
       </div>
 
-      <div id="players-grid" class="players-grid">
-        <!-- Dynamically generated player cards -->
-      </div>
+      <div id="players-grid" class="players-grid"></div>
 
       <div class="total-time-card">
         <span class="total-time-label">Total Remaining Game Time</span>
@@ -642,9 +742,13 @@
     (function () {
       "use strict";
 
+      const RESOURCES_URL = "https://acamapps.github.io/stuff/index.html";
+      const MINUTE_MS = 60 * 1000;
+
       /* -----------------------------
          DOM References
       ------------------------------ */
+      const topBackLink = document.getElementById("top-back-link");
       const setupView = document.getElementById("setup-view");
       const gameView = document.getElementById("game-view");
       const setupError = document.getElementById("setup-error");
@@ -652,6 +756,7 @@
       const numPlayersInput = document.getElementById("num-players");
       const totalMinutesInput = document.getElementById("total-minutes");
       const splitHint = document.getElementById("split-hint");
+      const resetSplitsBtn = document.getElementById("reset-splits-btn");
       const playerNamesContainer = document.getElementById("player-names-container");
       const startGameBtn = document.getElementById("start-game-btn");
 
@@ -665,20 +770,46 @@
       /* -----------------------------
          Application State
       ------------------------------ */
+      let setupAllocationsMs = [];
+      let setupDeltasMinutes = [];
+      let setupNames = [];
+
       let state = {
-        players: [],           // [{ id, name, remainingMs, expired }]
-        activeIndex: -1,       // Index of current player whose clock is running (-1 = none)
-        isPaused: false,       // True if game is paused
-        isFinished: false,     // True if all players ran out of time
-        lastTimestamp: null,   // Last animation frame timestamp
-        rafId: null,           // requestAnimationFrame ID
-        initialPerPlayerMs: 0, // Saved for quick restart
-        savedNames: []         // Saved player names for quick restart
+        players: [],
+        activeIndex: -1,
+        isPaused: false,
+        isFinished: false,
+        lastTimestamp: null,
+        rafId: null,
+        initialTimesMs: [],
+        savedNames: []
       };
 
-      // Cache DOM elements for each player card to allow smooth 60fps updates without re-rendering
       let cardRefs = [];
       let lastClockLengths = [];
+
+      /* -----------------------------
+         Top Back Link Sync
+      ------------------------------ */
+      function syncTopNavLink() {
+        const inGame = !gameView.classList.contains("hidden");
+        if (inGame) {
+          topBackLink.href = "#setup";
+          topBackLink.innerHTML = "&larr; Back to Setup";
+          topBackLink.setAttribute("aria-label", "Back to Setup");
+        } else {
+          topBackLink.href = RESOURCES_URL;
+          topBackLink.innerHTML = "&larr; Back to Resources";
+          topBackLink.setAttribute("aria-label", "Back to Resources");
+        }
+      }
+
+      topBackLink.addEventListener("click", (e) => {
+        if (!gameView.classList.contains("hidden")) {
+          e.preventDefault();
+          returnToSetup();
+        }
+      });
 
       /* -----------------------------
          Viewport-Fit Grid & Clock Sizing
@@ -703,8 +834,8 @@
           const text = ref.clockEl.textContent || "00:00";
           const charCount = Math.max(4, text.length);
 
-          // Monospace digits are ~0.62em wide; size to fill both width and height cleanly
-          const sizeByWidth = availW / (charCount * 0.62);
+          // Rubik Mono One characters are wider than standard monospace digits
+          const sizeByWidth = availW / (charCount * 0.95);
           const sizeByHeight = availH * 0.92;
           const fontSize = Math.max(16, Math.min(sizeByWidth, sizeByHeight));
 
@@ -752,10 +883,12 @@
         requestAnimationFrame(fitClockFonts);
       }
 
-      const gridResizeObserver = new ResizeObserver(() => {
-        requestAnimationFrame(updateOptimalGridLayout);
-      });
-      gridResizeObserver.observe(playersGrid);
+      if (typeof ResizeObserver !== "undefined") {
+        const gridResizeObserver = new ResizeObserver(() => {
+          requestAnimationFrame(updateOptimalGridLayout);
+        });
+        gridResizeObserver.observe(playersGrid);
+      }
       window.addEventListener("resize", () => requestAnimationFrame(updateOptimalGridLayout));
 
       /* -----------------------------
@@ -783,7 +916,7 @@
       }
 
       /* -----------------------------
-         Setup Screen Logic
+         Setup Screen Logic & Splits
       ------------------------------ */
       function showSetupError(msg) {
         if (!msg) {
@@ -801,24 +934,91 @@
         return Math.min(12, Math.max(1, val));
       }
 
-      function updateSplitHint() {
+      function getTotalMinutes() {
+        const val = parseFloat(totalMinutesInput.value);
+        if (Number.isNaN(val) || val <= 0) return null;
+        return val;
+      }
+
+      function recalculateAllocationsFromDeltas() {
         const count = getPlayerCount();
-        const totalMins = parseFloat(totalMinutesInput.value);
-        if (Number.isNaN(totalMins) || totalMins <= 0) {
+        const totalMins = getTotalMinutes();
+        if (totalMins === null) {
+          setupAllocationsMs = Array(count).fill(0);
+          return;
+        }
+
+        if (setupDeltasMinutes.length !== count) {
+          setupDeltasMinutes = Array(count).fill(0);
+        }
+
+        const totalMs = Math.round(totalMins * MINUTE_MS);
+        const totalDeltaMs = setupDeltasMinutes.reduce((sum, d) => sum + (d || 0) * MINUTE_MS, 0);
+        const basePoolMs = totalMs - totalDeltaMs;
+        const baseShareMs = Math.floor(basePoolMs / count);
+        const remMs = basePoolMs - baseShareMs * count;
+
+        setupAllocationsMs = Array.from({ length: count }, (_, i) => {
+          const extra = i < remMs ? 1 : 0;
+          return baseShareMs + extra + (setupDeltasMinutes[i] || 0) * MINUTE_MS;
+        });
+      }
+
+      function resetAllocationsToEqual() {
+        const count = getPlayerCount();
+        setupDeltasMinutes = Array(count).fill(0);
+        recalculateAllocationsFromDeltas();
+      }
+
+      function adjustPlayerMinutes(idx, deltaMinutes) {
+        const count = setupDeltasMinutes.length;
+        if (count < 2 || idx < 0 || idx >= count) return;
+
+        const prev = setupDeltasMinutes[idx] || 0;
+        setupDeltasMinutes[idx] = prev + deltaMinutes;
+        recalculateAllocationsFromDeltas();
+
+        if (setupAllocationsMs.some((ms) => ms < 0)) {
+          setupDeltasMinutes[idx] = prev;
+          recalculateAllocationsFromDeltas();
+          return;
+        }
+
+        renderSetupPlayers();
+      }
+
+      function captureSetupNames() {
+        const count = getPlayerCount();
+        const inputs = playerNamesContainer.querySelectorAll("input[data-player-idx]");
+        const nextNames = Array(count);
+        for (let i = 0; i < count; i++) {
+          const existing = inputs[i]?.value;
+          nextNames[i] = existing !== undefined ? existing : (setupNames[i] ?? `Player ${i + 1}`);
+        }
+        setupNames = nextNames;
+      }
+
+      function updateSplitSummary() {
+        const count = getPlayerCount();
+        const totalMins = getTotalMinutes();
+        if (totalMins === null) {
           splitHint.textContent = "Enter a valid positive total game time.";
           return;
         }
-        const perPlayerMs = (totalMins * 60 * 1000) / count;
-        splitHint.innerHTML = `Each player starts with <strong>${formatTime(perPlayerMs, false)}</strong>`;
+        const totalMs = setupAllocationsMs.reduce((a, b) => a + b, 0);
+        splitHint.innerHTML = `Total: <strong>${formatTime(totalMs, false)}</strong> across ${count} ${count === 1 ? "player" : "players"}`;
       }
 
-      function renderPlayerNameInputs() {
+      function renderSetupPlayers() {
         const count = getPlayerCount();
-        const existingInputs = playerNamesContainer.querySelectorAll("input");
-        const existingNames = Array.from(existingInputs).map((inp) => inp.value);
+        captureSetupNames();
+        recalculateAllocationsFromDeltas();
 
         playerNamesContainer.innerHTML = "";
         for (let i = 0; i < count; i++) {
+          const row = document.createElement("div");
+          row.className = "player-setup-row";
+
           const group = document.createElement("div");
           group.className = "form-group";
 
@@ -829,24 +1029,100 @@
           const input = document.createElement("input");
           input.type = "text";
           input.id = `player-name-${i}`;
+          input.dataset.playerIdx = String(i);
           input.placeholder = `Player ${i + 1}`;
           input.maxLength = 32;
-          input.value = existingNames[i] !== undefined ? existingNames[i] : `Player ${i + 1}`;
+          input.value = setupNames[i] || `Player ${i + 1}`;
+          input.addEventListener("input", () => {
+            setupNames[i] = input.value;
+          });
 
           group.appendChild(label);
           group.appendChild(input);
-          playerNamesContainer.appendChild(group);
+
+          const adjustBar = document.createElement("div");
+          adjustBar.className = "player-time-adjust";
+
+          const info = document.createElement("div");
+          info.className = "player-time-info";
+
+          const readout = document.createElement("span");
+          readout.className = "player-time-readout";
+          readout.textContent = formatTime(setupAllocationsMs[i] || 0, false);
+          info.appendChild(readout);
+
+          const delta = setupDeltasMinutes[i] || 0;
+          if (delta !== 0) {
+            const deltaPill = document.createElement("span");
+            deltaPill.className = `delta-pill ${delta > 0 ? "positive" : "negative"}`;
+            deltaPill.textContent = delta > 0 ? `+${delta}` : `${delta}`;
+            info.appendChild(deltaPill);
+          }
+
+          const controls = document.createElement("div");
+          controls.className = "adj-controls";
+
+          const canAdjust = (stepMinutes) => {
+            if (count < 2) return false;
+            const testDeltas = setupDeltasMinutes.slice();
+            testDeltas[i] = (testDeltas[i] || 0) + stepMinutes;
+            const totalMins = getTotalMinutes();
+            if (totalMins === null) return false;
+            const totalMs = Math.round(totalMins * MINUTE_MS);
+            const deltaMs = testDeltas.reduce((s, d) => s + (d || 0) * MINUTE_MS, 0);
+            const basePool = totalMs - deltaMs;
+            const baseShare = Math.floor(basePool / count);
+            const rem = basePool - baseShare * count;
+            return Array.from({ length: count }, (_, k) => baseShare + (k < rem ? 1 : 0) + testDeltas[k] * MINUTE_MS).every((ms) => ms >= 0);
+          };
+
+          const minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.className = "adj-btn";
+          minusBtn.textContent = "−";
+          minusBtn.title = "Subtract 1 minute";
+          minusBtn.setAttribute("aria-label", `Subtract 1 minute from Player ${i + 1}`);
+          minusBtn.disabled = !canAdjust(-1);
+          minusBtn.addEventListener("click", () => adjustPlayerMinutes(i, -1));
+
+          const plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.className = "adj-btn";
+          plusBtn.textContent = "+";
+          plusBtn.title = "Add 1 minute";
+          plusBtn.setAttribute("aria-label", `Add 1 minute to Player ${i + 1}`);
+          plusBtn.disabled = !canAdjust(1);
+          plusBtn.addEventListener("click", () => adjustPlayerMinutes(i, 1));
+
+          controls.appendChild(minusBtn);
+          controls.appendChild(plusBtn);
+
+          adjustBar.appendChild(info);
+          adjustBar.appendChild(controls);
+
+          row.appendChild(group);
+          row.appendChild(adjustBar);
+          playerNamesContainer.appendChild(row);
         }
 
-        updateSplitHint();
+        updateSplitSummary();
       }
 
-      numPlayersInput.addEventListener("input", renderPlayerNameInputs);
       numPlayersInput.addEventListener("change", () => {
         numPlayersInput.value = getPlayerCount();
-        renderPlayerNameInputs();
+        resetAllocationsToEqual();
+        renderSetupPlayers();
       });
-      totalMinutesInput.addEventListener("input", updateSplitHint);
+
+      totalMinutesInput.addEventListener("input", () => {
+        recalculateAllocationsFromDeltas();
+        renderSetupPlayers();
+      });
+
+      resetSplitsBtn.addEventListener("click", () => {
+        resetAllocationsToEqual();
+        renderSetupPlayers();
+      });
 
       /* -----------------------------
          Game Initialization & Control
@@ -854,43 +1130,54 @@
       function startGameFromSetup() {
         showSetupError("");
         const count = getPlayerCount();
-        const totalMins = parseFloat(totalMinutesInput.value);
+        const totalMins = getTotalMinutes();
 
-        if (Number.isNaN(totalMins) || totalMins <= 0) {
+        if (totalMins === null) {
           showSetupError("Please enter a total game time greater than 0 minutes.");
           return;
         }
 
-        const totalMs = totalMins * 60 * 1000;
-        const perPlayerMs = totalMs / count;
+        captureSetupNames();
+        recalculateAllocationsFromDeltas();
 
-        const nameInputs = playerNamesContainer.querySelectorAll("input");
-        const names = Array.from(nameInputs).map((inp, idx) => {
-          const trimmed = inp.value.trim();
+        const names = Array.from({ length: count }, (_, idx) => {
+          const trimmed = (setupNames[idx] || "").trim();
           return trimmed || `Player ${idx + 1}`;
         });
 
-        state.initialPerPlayerMs = perPlayerMs;
-        state.savedNames = names;
+        const timesMs = setupAllocationsMs.slice(0, count);
 
-        initializeMatch(names, perPlayerMs);
+        state.initialTimesMs = timesMs.slice();
+        state.savedNames = names.slice();
+
+        initializeMatch(names, timesMs);
 
         setupView.classList.add("hidden");
         gameView.classList.remove("hidden");
         document.body.classList.add("game-active");
+        syncTopNavLink();
         requestAnimationFrame(updateOptimalGridLayout);
       }
 
-      function initializeMatch(names, perPlayerMs) {
+      function returnToSetup() {
+        stopLoop();
+        document.body.classList.remove("game-active");
+        gameView.classList.add("hidden");
+        setupView.classList.remove("hidden");
+        syncTopNavLink();
+        renderSetupPlayers();
+      }
+
+      function initializeMatch(names, timesMs) {
         stopLoop();
 
         state.players = names.map((name, idx) => ({
           id: idx,
           name,
-          remainingMs: perPlayerMs,
-          expired: false
+          remainingMs: timesMs[idx] ?? 0,
+          expired: (timesMs[idx] ?? 0) <= 0
         }));
-        state.activeIndex = -1; // All timers start inactive until a player starts
+        state.activeIndex = -1;
         state.isPaused = false;
         state.isFinished = false;
         state.lastTimestamp = null;
@@ -1153,6 +1440,12 @@
         }
       }
 
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && !state.isPaused && !state.isFinished && state.activeIndex !== -1) {
+          state.lastTimestamp = performance.now();
+        }
+      });
+
       /* -----------------------------
          Event Listeners
       ------------------------------ */
@@ -1160,15 +1453,10 @@
       pauseResumeBtn.addEventListener("click", togglePause);
 
       restartSameBtn.addEventListener("click", () => {
-        initializeMatch(state.savedNames, state.initialPerPlayerMs);
+        initializeMatch(state.savedNames, state.initialTimesMs);
       });
 
-      newGameBtn.addEventListener("click", () => {
-        stopLoop();
-        document.body.classList.remove("game-active");
-        gameView.classList.add("hidden");
-        setupView.classList.remove("hidden");
-      });
+      newGameBtn.addEventListener("click", returnToSetup);
 
       document.addEventListener("keydown", (e) => {
         if (e.code === "Space" && !gameView.classList.contains("hidden")) {
@@ -1188,16 +1476,16 @@
       ------------------------------ */
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js").catch(() => {
-            // Ignore when opened via file:// rather than HTTPS/localhost
-          });
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
         });
       }
 
       /* -----------------------------
          Initial Render
       ------------------------------ */
-      renderPlayerNameInputs();
+      resetAllocationsToEqual();
+      renderSetupPlayers();
+      syncTopNavLink();
     })();
   </script>
 </body>
