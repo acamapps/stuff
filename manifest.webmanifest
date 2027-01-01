@@ -1,0 +1,17 @@
+{
+  "name": "Multiplayer Game Timer",
+  "short_name": "Game Timer",
+  "start_url": "./mgt.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f4f6f9'/%3E%3Ccircle cx='32' cy='36' r='22' fill='%232563eb'/%3E%3Ccircle cx='32' cy='36' r='17' fill='%23ffffff'/%3E%3Crect x='26' y='6' width='12' height='6' rx='2' fill='%231f2937'/%3E%3Cpath d='M32 36V24M32 36l9 5' stroke='%231f2937' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
