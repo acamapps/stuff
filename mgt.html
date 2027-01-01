@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiplayer Game Timer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='36' r='22' fill='%232563eb'/%3E%3Ccircle cx='32' cy='36' r='17' fill='%23ffffff'/%3E%3Crect x='26' y='6' width='12' height='6' rx='2' fill='%231f2937'/%3E%3Cpath d='M32 36V24M32 36l9 5' stroke='%231f2937' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    /* Reset & Base Design Tokens */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-surface: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border-neutral: #d1d5db;
+
+      /* Active Player Card (Light Green) */
+      --active-bg: #dcfce7;
+      --active-border: #22c55e;
+      --active-text: #14532d;
+      --active-btn: #16a34a;
+      --active-btn-hover: #15803d;
+
+      /* Inactive Player Card (Light Red) */
+      --inactive-bg: #fee2e2;
+      --inactive-border: #f87171;
+      --inactive-text: #7f1d1d;
+
+      /* Expired Player Card */
+      --expired-bg: #e5e7eb;
+      --expired-border: #9ca3af;
+      --expired-text: #4b5563;
+
+      /* Primary Accent */
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #4b5563;
+      --secondary-hover: #374151;
+      --warning: #d97706;
+      --warning-hover: #b45309;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.08);
+      --shadow-active: 0 8px 24px rgba(34, 197, 94, 0.25);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 1rem;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    /* Utility Classes */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Setup Panel */
+    .setup-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid #e5e7eb;
+      max-width: 600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 520px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .setup-card {
+        padding: 1.25rem;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border-neutral);
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      color: var(--text-main);
+      background-color: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .split-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: #f3f4f6;
+      padding: 0.6rem 0.9rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 1.25rem;
+      text-align: center;
+    }
+
+    .players-section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: var(--text-main);
+    }
+
+    .player-names-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .error-banner {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #f87171;
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.75rem 1.25rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s, opacity 0.2s;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      width: 100%;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--secondary);
+      color: #ffffff;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--secondary-hover);
+    }
+
+    .btn-warning {
+      background-color: var(--warning);
+      color: #ffffff;
+    }
+
+    .btn-warning:hover:not(:disabled) {
+      background-color: var(--warning-hover);
+    }
+
+    /* Active Game Controls Bar */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .status-pill.running {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-pill.paused {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-pill.finished {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* Player Cards Grid */
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      width: 100%;
+    }
+
+    /* Player Card */
+    .player-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.15rem;
+      border: 2px solid transparent;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+      text-align: center;
+    }
+
+    /* Active Card - Light Green */
+    .player-card.active {
+      background-color: var(--active-bg);
+      border-color: var(--active-border);
+      color: var(--active-text);
+      box-shadow: var(--shadow-active);
+      transform: translateY(-2px);
+      cursor: pointer;
+    }
+
+    /* Inactive Card - Light Red */
+    .player-card.inactive {
+      background-color: var(--inactive-bg);
+      border-color: var(--inactive-border);
+      color: var(--inactive-text);
+    }
+
+    /* Expired Card */
+    .player-card.expired {
+      background-color: var(--expired-bg);
+      border-color: var(--expired-border);
+      color: var(--expired-text);
+      opacity: 0.85;
+    }
+
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      width: 100%;
+    }
+
+    .player-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .badge-active {
+      background: #22c55e;
+      color: #ffffff;
+    }
+
+    .badge-inactive {
+      background: rgba(239, 68, 68, 0.18);
+      color: #991b1b;
+    }
+
+    .badge-expired {
+      background: #4b5563;
+      color: #ffffff;
+    }
+
+    .player-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: clamp(2.1rem, 4.5vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      padding: 0.25rem 0;
+    }
+
+    .player-clock.low-time {
+      color: #b91c1c;
+    }
+
+    .turn-btn {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.15s, opacity 0.15s, transform 0.1s;
+    }
+
+    .player-card.active .turn-btn {
+      background-color: var(--active-btn);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(22, 163, 74, 0.3);
+    }
+
+    .player-card.active .turn-btn:hover:not(:disabled) {
+      background-color: var(--active-btn-hover);
+    }
+
+    .player-card.inactive .turn-btn {
+      background-color: rgba(127, 29, 29, 0.12);
+      color: var(--inactive-text);
+      cursor: not-allowed;
+    }
+
+    .player-card.expired .turn-btn {
+      background-color: #d1d5db;
+      color: #4b5563;
+      cursor: not-allowed;
+    }
+
+    /* Total Remaining Time Footer Card */
+    .total-time-card {
+      background: var(--bg-surface);
+      border: 1px solid #e5e7eb;
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      text-align: center;
+    }
+
+    .total-time-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .total-time-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: clamp(1.75rem, 3.5vw, 2.35rem);
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .keyboard-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .keyboard-hint kbd {
+      background: #e5e7eb;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      padding: 0.1rem 0.45rem;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: auto;
+      padding-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Multiplayer Game Timer</h1>
+    </header>
+
+    <!-- SETUP VIEW -->
+    <section id="setup-view" class="setup-card" aria-label="Game Timer Setup">
+      <div id="setup-error" class="error-banner hidden" role="alert"></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="num-players">Number of Players (1–12)</label>
+          <select id="num-players">
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+            <option value="11">11</option>
+            <option value="12">12</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="total-minutes">Total Game Time (minutes)</label>
+          <input type="number" id="total-minutes" min="1" max="600" step="1" value="10" />
+        </div>
+      </div>
+
+      <div id="split-hint" class="split-hint">
+        Each player starts with <strong>05:00</strong>
+      </div>
+
+      <div class="players-section-title">Player Names</div>
+      <div id="player-names-container" class="player-names-grid">
+        <!-- Dynamically populated name inputs -->
+      </div>
+
+      <button id="start-game-btn" class="btn btn-primary" type="button">
+        Start Game
+      </button>
+    </section>
+
+    <!-- ACTIVE GAME VIEW -->
+    <section id="game-view" class="hidden" aria-label="Active Game Timers" style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <div class="controls-bar">
+        <span id="game-status-pill" class="status-pill running">● Running</span>
+        <button id="pause-resume-btn" class="btn btn-warning" type="button">Pause</button>
+        <button id="restart-same-btn" class="btn btn-secondary" type="button">Restart</button>
+        <button id="new-game-btn" class="btn btn-secondary" type="button">Setup / New Game</button>
+      </div>
+
+      <div id="players-grid" class="players-grid">
+        <!-- Dynamically generated player cards -->
+      </div>
+
+      <div class="total-time-card">
+        <span class="total-time-label">Total Remaining Game Time</span>
+        <span id="total-remaining-clock" class="total-time-value">00:00</span>
+      </div>
+
+      <p class="keyboard-hint">
+        Tip: Press <kbd>Space</kbd> to end the active player's turn and start the next clock. You can also click anywhere on the active green card.
+      </p>
+    </section>
+
+    <footer class="app-footer">acamapps 2027</footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* -----------------------------
+         DOM References
+      ------------------------------ */
+      const setupView = document.getElementById("setup-view");
+      const gameView = document.getElementById("game-view");
+      const setupError = document.getElementById("setup-error");
+
+      const numPlayersInput = document.getElementById("num-players");
+      const totalMinutesInput = document.getElementById("total-minutes");
+      const splitHint = document.getElementById("split-hint");
+      const playerNamesContainer = document.getElementById("player-names-container");
+      const startGameBtn = document.getElementById("start-game-btn");
+
+      const playersGrid = document.getElementById("players-grid");
+      const totalRemainingClock = document.getElementById("total-remaining-clock");
+      const gameStatusPill = document.getElementById("game-status-pill");
+      const pauseResumeBtn = document.getElementById("pause-resume-btn");
+      const restartSameBtn = document.getElementById("restart-same-btn");
+      const newGameBtn = document.getElementById("new-game-btn");
+
+      /* -----------------------------
+         Application State
+      ------------------------------ */
+      let state = {
+        players: [],           // [{ id, name, remainingMs, expired }]
+        activeIndex: 0,        // Index of current player whose clock is running
+        isPaused: false,       // True if game is paused
+        isFinished: false,     // True if all players ran out of time
+        lastTimestamp: null,   // Last animation frame timestamp
+        rafId: null,           // requestAnimationFrame ID
+        initialPerPlayerMs: 0, // Saved for quick restart
+        savedNames: []         // Saved player names for quick restart
+      };
+
+      // Cache DOM elements for each player card to allow smooth 60fps updates without re-rendering
+      let cardRefs = [];
+
+      /* -----------------------------
+         Time Formatting Helpers
+      ------------------------------ */
+      function formatTime(ms, showTenthsWhenLow = true) {
+        const clamped = Math.max(0, ms);
+        const totalSeconds = Math.floor(clamped / 1000);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        const pad = (n) => String(n).padStart(2, "0");
+
+        if (hours > 0) {
+          return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+        }
+
+        if (showTenthsWhenLow && clamped > 0 && clamped < 10000) {
+          const tenths = Math.floor((clamped % 1000) / 100);
+          return `${pad(minutes)}:${pad(seconds)}.${tenths}`;
+        }
+
+        return `${pad(minutes)}:${pad(seconds)}`;
+      }
+
+      /* -----------------------------
+         Setup Screen Logic
+      ------------------------------ */
+      function showSetupError(msg) {
+        if (!msg) {
+          setupError.textContent = "";
+          setupError.classList.add("hidden");
+          return;
+        }
+        setupError.textContent = msg;
+        setupError.classList.remove("hidden");
+      }
+
+      function getPlayerCount() {
+        const val = parseInt(numPlayersInput.value, 10);
+        if (Number.isNaN(val)) return 2;
+        return Math.min(12, Math.max(1, val));
+      }
+
+      function updateSplitHint() {
+        const count = getPlayerCount();
+        const totalMins = parseFloat(totalMinutesInput.value);
+        if (Number.isNaN(totalMins) || totalMins <= 0) {
+          splitHint.textContent = "Enter a valid positive total game time.";
+          return;
+        }
+        const perPlayerMs = (totalMins * 60 * 1000) / count;
+        splitHint.innerHTML = `Each player starts with <strong>${formatTime(perPlayerMs, false)}</strong>`;
+      }
+
+      function renderPlayerNameInputs() {
+        const count = getPlayerCount();
+        // Preserve already-typed names when changing player count
+        const existingInputs = playerNamesContainer.querySelectorAll("input");
+        const existingNames = Array.from(existingInputs).map((inp) => inp.value);
+
+        playerNamesContainer.innerHTML = "";
+        for (let i = 0; i < count; i++) {
+          const group = document.createElement("div");
+          group.className = "form-group";
+
+          const label = document.createElement("label");
+          label.setAttribute("for", `player-name-${i}`);
+          label.textContent = `Player ${i + 1} Name`;
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.id = `player-name-${i}`;
+          input.placeholder = `Player ${i + 1}`;
+          input.maxLength = 32;
+          input.value = existingNames[i] !== undefined ? existingNames[i] : `Player ${i + 1}`;
+
+          group.appendChild(label);
+          group.appendChild(input);
+          playerNamesContainer.appendChild(group);
+        }
+
+        updateSplitHint();
+      }
+
+      numPlayersInput.addEventListener("input", renderPlayerNameInputs);
+      numPlayersInput.addEventListener("change", () => {
+        numPlayersInput.value = getPlayerCount();
+        renderPlayerNameInputs();
+      });
+      totalMinutesInput.addEventListener("input", updateSplitHint);
+
+      /* -----------------------------
+         Game Initialization & Control
+      ------------------------------ */
+      function startGameFromSetup() {
+        showSetupError("");
+        const count = getPlayerCount();
+        const totalMins = parseFloat(totalMinutesInput.value);
+
+        if (Number.isNaN(totalMins) || totalMins <= 0) {
+          showSetupError("Please enter a total game time greater than 0 minutes.");
+          return;
+        }
+
+        const totalMs = totalMins * 60 * 1000;
+        const perPlayerMs = totalMs / count;
+
+        const nameInputs = playerNamesContainer.querySelectorAll("input");
+        const names = Array.from(nameInputs).map((inp, idx) => {
+          const trimmed = inp.value.trim();
+          return trimmed || `Player ${idx + 1}`;
+        });
+
+        state.initialPerPlayerMs = perPlayerMs;
+        state.savedNames = names;
+
+        initializeMatch(names, perPlayerMs);
+
+        setupView.classList.add("hidden");
+        gameView.classList.remove("hidden");
+      }
+
+      function initializeMatch(names, perPlayerMs) {
+        stopLoop();
+
+        state.players = names.map((name, idx) => ({
+          id: idx,
+          name,
+          remainingMs: perPlayerMs,
+          expired: false
+        }));
+        state.activeIndex = -1; // All timers start inactive until a player starts
+        state.isPaused = false;
+        state.isFinished = false;
+        state.lastTimestamp = null;
+
+        buildPlayerCards();
+        updateAllCardsUI();
+        updateStatusUI();
+      }
+
+      function startPlayerTimer(idx) {
+        if (state.isFinished || state.players[idx].expired) return;
+        state.activeIndex = idx;
+        state.isPaused = false;
+        state.lastTimestamp = performance.now();
+        updateAllCardsUI();
+        updateStatusUI();
+        startLoop();
+      }
+
+      function buildPlayerCards() {
+        playersGrid.innerHTML = "";
+        cardRefs = [];
+
+        state.players.forEach((player, idx) => {
+          const card = document.createElement("div");
+          card.className = "player-card inactive";
+          card.setAttribute("role", "region");
+          card.setAttribute("aria-label", `${player.name} Timer`);
+
+          const header = document.createElement("div");
+          header.className = "card-header";
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "player-name";
+          nameEl.textContent = player.name;
+
+          const badgeEl = document.createElement("span");
+          badgeEl.className = "badge badge-inactive";
+          badgeEl.textContent = "Waiting";
+
+          header.appendChild(nameEl);
+          header.appendChild(badgeEl);
+
+          const clockEl = document.createElement("div");
+          clockEl.className = "player-clock";
+          clockEl.textContent = formatTime(player.remainingMs);
+
+          const btnEl = document.createElement("button");
+          btnEl.type = "button";
+          btnEl.className = "turn-btn";
+          btnEl.textContent = "Start Timer";
+
+          btnEl.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (state.isFinished || player.expired) return;
+            if (state.activeIndex === -1) {
+              startPlayerTimer(idx);
+            } else if (idx === state.activeIndex && !state.isPaused) {
+              advanceToNextPlayer();
+            }
+          });
+
+          // Convenience: clicking anywhere on the active card ends the turn;
+          // when no timer is active, clicking any card starts that player's timer
+          card.addEventListener("click", () => {
+            if (state.isFinished || player.expired) return;
+            if (state.activeIndex === -1) {
+              startPlayerTimer(idx);
+            } else if (idx === state.activeIndex && !state.isPaused) {
+              advanceToNextPlayer();
+            }
+          });
+
+          card.appendChild(header);
+          card.appendChild(clockEl);
+          card.appendChild(btnEl);
+          playersGrid.appendChild(card);
+
+          cardRefs.push({ card, badgeEl, clockEl, btnEl });
+        });
+      }
+
+      function findNextActivePlayerIndex(fromIndex) {
+        const count = state.players.length;
+        for (let offset = 1; offset <= count; offset++) {
+          const candidate = (fromIndex + offset) % count;
+          if (!state.players[candidate].expired && state.players[candidate].remainingMs > 0) {
+            return candidate;
+          }
+        }
+        return -1; // All players are out of time
+      }
+
+      function advanceToNextPlayer() {
+        if (state.isFinished) return;
+
+        const nextIdx = findNextActivePlayerIndex(state.activeIndex);
+        if (nextIdx === -1) {
+          finishGame();
+          return;
+        }
+
+        state.activeIndex = nextIdx;
+        state.lastTimestamp = performance.now();
+        updateAllCardsUI();
+      }
+
+      function togglePause() {
+        if (state.isFinished || state.activeIndex === -1) return;
+
+        state.isPaused = !state.isPaused;
+        if (!state.isPaused) {
+          state.lastTimestamp = performance.now();
+          startLoop();
+        } else {
+          stopLoop();
+        }
+
+        updateAllCardsUI();
+        updateStatusUI();
+      }
+
+      function finishGame() {
+        state.isFinished = true;
+        state.isPaused = false;
+        stopLoop();
+        updateAllCardsUI();
+        updateStatusUI();
+      }
+
+      function updateStatusUI() {
+        gameStatusPill.classList.remove("running", "paused", "finished");
+
+        if (state.isFinished) {
+          gameStatusPill.textContent = "■ Game Over (Time's Up)";
+          gameStatusPill.classList.add("finished");
+          pauseResumeBtn.disabled = true;
+          pauseResumeBtn.textContent = "Pause";
+        } else if (state.activeIndex === -1) {
+          gameStatusPill.textContent = "● Ready — Select a player to start";
+          pauseResumeBtn.disabled = true;
+          pauseResumeBtn.textContent = "Pause";
+        } else if (state.isPaused) {
+          gameStatusPill.textContent = "❚❚ Paused";
+          gameStatusPill.classList.add("paused");
+          pauseResumeBtn.disabled = false;
+          pauseResumeBtn.textContent = "Resume";
+        } else {
+          gameStatusPill.textContent = "● Running";
+          gameStatusPill.classList.add("running");
+          pauseResumeBtn.disabled = false;
+          pauseResumeBtn.textContent = "Pause";
+        }
+      }
+
+      function updateAllCardsUI() {
+        let totalRemaining = 0;
+
+        state.players.forEach((player, idx) => {
+          const ref = cardRefs[idx];
+          if (!ref) return;
+
+          totalRemaining += Math.max(0, player.remainingMs);
+
+          // Clock text & low-time color warning
+          ref.clockEl.textContent = formatTime(player.remainingMs);
+          if (!player.expired && player.remainingMs > 0 && player.remainingMs < 10000) {
+            ref.clockEl.classList.add("low-time");
+          } else {
+            ref.clockEl.classList.remove("low-time");
+          }
+
+          // Card state classes & badges
+          ref.card.classList.remove("active", "inactive", "expired");
+          ref.badgeEl.classList.remove("badge-active", "badge-inactive", "badge-expired");
+
+          if (player.expired) {
+            ref.card.classList.add("expired");
+            ref.badgeEl.classList.add("badge-expired");
+            ref.badgeEl.textContent = "Time's Up";
+            ref.btnEl.disabled = true;
+            ref.btnEl.textContent = "Out of Time";
+          } else if (state.activeIndex === -1) {
+            ref.card.classList.add("inactive");
+            ref.badgeEl.classList.add("badge-inactive");
+            ref.badgeEl.textContent = "Ready";
+            ref.btnEl.disabled = false;
+            ref.btnEl.style.cursor = "pointer";
+            ref.btnEl.textContent = "Start Timer";
+          } else if (idx === state.activeIndex && !state.isFinished) {
+            ref.card.classList.add("active");
+            ref.badgeEl.classList.add("badge-active");
+            ref.badgeEl.textContent = state.isPaused ? "Active (Paused)" : "Active Turn";
+            ref.btnEl.disabled = state.isPaused;
+            ref.btnEl.style.cursor = state.isPaused ? "not-allowed" : "pointer";
+            ref.btnEl.textContent = state.isPaused ? "Paused" : "End Turn / Next Player";
+          } else {
+            ref.card.classList.add("inactive");
+            ref.badgeEl.classList.add("badge-inactive");
+            ref.badgeEl.textContent = "Waiting";
+            ref.btnEl.disabled = true;
+            ref.btnEl.style.cursor = "not-allowed";
+            ref.btnEl.textContent = "Waiting...";
+          }
+        });
+
+        totalRemainingClock.textContent = formatTime(totalRemaining, false);
+      }
+
+      /* -----------------------------
+         High-Precision Timer Loop
+      ------------------------------ */
+      function startLoop() {
+        if (state.rafId !== null) return;
+        state.lastTimestamp = performance.now();
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      function stopLoop() {
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        state.lastTimestamp = null;
+      }
+
+      function tick(now) {
+        if (state.isPaused || state.isFinished) {
+          stopLoop();
+          return;
+        }
+
+        const delta = now - (state.lastTimestamp || now);
+        state.lastTimestamp = now;
+
+        const activePlayer = state.players[state.activeIndex];
+        if (activePlayer && !activePlayer.expired) {
+          activePlayer.remainingMs -= delta;
+
+          if (activePlayer.remainingMs <= 0) {
+            activePlayer.remainingMs = 0;
+            activePlayer.expired = true;
+            advanceToNextPlayer();
+          }
+        }
+
+        updateAllCardsUI();
+
+        if (!state.isFinished && !state.isPaused) {
+          state.rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      /* -----------------------------
+         Event Listeners
+      ------------------------------ */
+      startGameBtn.addEventListener("click", startGameFromSetup);
+      pauseResumeBtn.addEventListener("click", togglePause);
+
+      restartSameBtn.addEventListener("click", () => {
+        initializeMatch(state.savedNames, state.initialPerPlayerMs);
+      });
+
+      newGameBtn.addEventListener("click", () => {
+        stopLoop();
+        gameView.classList.add("hidden");
+        setupView.classList.remove("hidden");
+      });
+
+      // Keyboard support: Spacebar advances turn during active game
+      document.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && !gameView.classList.contains("hidden")) {
+          // Don't hijack space if a user focused a non-turn button like Pause/Restart
+          const activeTag = document.activeElement ? document.activeElement.tagName : "";
+          if (activeTag === "BUTTON" && !document.activeElement.classList.contains("turn-btn")) {
+            return;
+          }
+          e.preventDefault();
+          if (state.activeIndex !== -1 && !state.isPaused && !state.isFinished) {
+            advanceToNextPlayer();
+          }
+        }
+      });
+
+      /* -----------------------------
+         Initial Render
+      ------------------------------ */
+      renderPlayerNameInputs();
+    })();
+  </script>
+</body>
+</html>
