@@ -3,191 +3,383 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>acamapps — Resource Hub</title>
-  <!-- Inline SVG Favicon matching the Multiplayer Game Timer aesthetic -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='22' height='22' rx='5' fill='%232563eb'/%3E%3Crect x='36' y='6' width='22' height='22' rx='5' fill='%2360a5fa'/%3E%3Crect x='6' y='36' width='22' height='22' rx='5' fill='%2393c5fd'/%3E%3Crect x='36' y='36' width='22' height='22' rx='5' fill='%231d4ed8'/%3E%3C/svg%3E" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          }
-        }
+  <title>Resources – acamapps</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e6091' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='7' rx='1'/%3E%3Crect x='14' y='3' width='7' height='7' rx='1'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1'/%3E%3Crect x='14' y='14' width='7' height='7' rx='1'/%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0f172a;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(30, 96, 145, 0.38) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(128, 0, 32, 0.28) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.16) 0px, transparent 55%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 3rem 1.25rem 1.75rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .brand-eyebrow {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #93c5fd;
+      margin-bottom: 0.4rem;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(120deg, #60a5fa, #c084fc, #f472b6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.45rem;
+    }
+
+    header p {
+      color: #94a3b8;
+      font-size: 1.05rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.6rem;
+    }
+
+    @media (max-width: 920px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
       }
-    };
-  </script>
+    }
+
+    @media (max-width: 580px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      position: relative;
+      background: rgba(30, 41, 59, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 18px;
+      padding: 1.85rem 1.6rem 1.6rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      min-height: 220px;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.25s ease,
+                  border-color 0.25s ease;
+    }
+
+    /* Vibrant top gradient bar */
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--accent-grad, linear-gradient(90deg, #38bdf8, #818cf8));
+      opacity: 0.9;
+      transition: height 0.25s ease, opacity 0.25s ease;
+    }
+
+    /* Subtle corner glow */
+    .card::after {
+      content: "";
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: var(--accent-glow, rgba(56, 189, 248, 0.18));
+      filter: blur(36px);
+      pointer-events: none;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-6px) scale(1.015);
+      border-color: var(--accent-border, rgba(56, 189, 248, 0.55));
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.4),
+                  0 0 24px var(--accent-glow, rgba(56, 189, 248, 0.22));
+    }
+
+    .card:hover::before {
+      height: 7px;
+      opacity: 1;
+    }
+
+    .card:hover::after {
+      transform: scale(1.35);
+      opacity: 0.95;
+    }
+
+    /* Per-card color themes */
+    .theme-timer {
+      --accent-grad: linear-gradient(90deg, #10b981, #38bdf8);
+      --accent-glow: rgba(16, 185, 129, 0.26);
+      --accent-border: rgba(16, 185, 129, 0.55);
+      --badge-bg: rgba(16, 185, 129, 0.18);
+      --badge-color: #6ee7b7;
+    }
+
+    .theme-notes {
+      --accent-grad: linear-gradient(90deg, #8b5cf6, #ec4899);
+      --accent-glow: rgba(139, 92, 246, 0.28);
+      --accent-border: rgba(167, 139, 250, 0.55);
+      --badge-bg: rgba(139, 92, 246, 0.2);
+      --badge-color: #c4b5fd;
+    }
+
+    .theme-locardy {
+      --accent-grad: linear-gradient(90deg, #f59e0b, #ef4444);
+      --accent-glow: rgba(245, 158, 11, 0.26);
+      --accent-border: rgba(251, 191, 36, 0.55);
+      --badge-bg: rgba(245, 158, 11, 0.18);
+      --badge-color: #fcd34d;
+    }
+
+    .theme-escape {
+      --accent-grad: linear-gradient(90deg, #06b6d4, #6366f1);
+      --accent-glow: rgba(6, 182, 212, 0.28);
+      --accent-border: rgba(34, 211, 238, 0.55);
+      --badge-bg: rgba(6, 182, 212, 0.18);
+      --badge-color: #67e8f9;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.15rem;
+    }
+
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 6px 14px var(--accent-glow);
+      transition: transform 0.25s ease;
+    }
+
+    .card:hover .icon-box {
+      transform: rotate(-6deg) scale(1.08);
+    }
+
+    .card-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--badge-color);
+      background-color: var(--badge-bg);
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .card h2 {
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 0.45rem;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      font-size: 0.93rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 1.35rem;
+    }
+
+    .card-link {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--badge-color);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: gap 0.2s ease;
+    }
+
+    .card:hover .card-link {
+      gap: 0.7rem;
+    }
+
+    .card.placeholder {
+      background: rgba(30, 41, 59, 0.3);
+      border: 2px dashed rgba(148, 163, 184, 0.25);
+      box-shadow: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #64748b;
+      cursor: default;
+    }
+
+    .card.placeholder::before,
+    .card.placeholder::after {
+      display: none;
+    }
+
+    .card.placeholder:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .card.placeholder span {
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3.25rem;
+      padding-top: 1rem;
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+  </style>
 </head>
-<body class="bg-[#f4f6f9] text-slate-800 min-h-screen flex flex-col antialiased">
-  <!-- Main Content Container -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-    <!-- Header Section -->
-    <header class="text-center mb-10 sm:mb-12">
-      <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-600 text-white shadow-sm mb-4">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-        </svg>
-      </div>
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-        acamapps
-      </h1>
-      <p class="mt-2.5 text-sm sm:text-base text-slate-500 max-w-xl mx-auto">
-        A collection of web tools, interactive apps, and resources.
-      </p>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-eyebrow">acamapps</div>
+      <h1>Resources</h1>
+      <p>Tools, apps, and web projects</p>
     </header>
 
-    <!-- Responsive Card Grid: 1 col mobile, 2 cols tablet, 3 cols desktop -->
-    <section aria-label="Resources" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <!-- Card 1: Populated Resource Card for Multiplayer Game Timer -->
-      <article class="group bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-blue-300 transition-all duration-200 flex flex-col justify-between min-h-[240px]">
+    <main class="grid">
+      <!-- Card 1: Multiplayer Game Timer -->
+      <a href="game_timer.html" class="card theme-timer">
         <div>
-          <div class="flex items-start justify-between gap-3 mb-4">
-            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100 shrink-0">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <div class="card-top">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="13" r="8"></circle>
-                <path d="M12 9v4l2.5 2.5"></path>
+                <path d="M12 9v4l2.5 1.5"></path>
                 <path d="M9 2h6"></path>
                 <path d="M12 2v3"></path>
               </svg>
             </div>
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
-              Tool / App
-            </span>
+            <span class="card-badge">Tool</span>
           </div>
-
-          <h2 class="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-            Multiplayer Game Timer
-          </h2>
-          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
-            Chess-clock style turn timer supporting 1–12 players with customizable game length.
-          </p>
+          <h2>Multiplayer Game Timer</h2>
+          <p>Chess-clock style turn timer for 1–12 players with custom names and live total remaining time.</p>
         </div>
+        <span class="card-link">Open &rarr;</span>
+      </a>
 
-        <div class="mt-6 pt-4 border-t border-slate-100">
-          <a
-            href="mgt.html"
-            class="inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-sm font-semibold transition-all"
-          >
-            Open Timer
-            <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14"></path>
-              <path d="m12 5 7 7-7 7"></path>
-            </svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Card 2: Blank Placeholder -->
-      <article class="bg-white/60 border-2 border-dashed border-slate-300 rounded-2xl p-6 flex flex-col justify-between min-h-[240px]" aria-label="Placeholder resource card 2">
+      <!-- Card 2: Note Trainers -->
+      <a href="https://acamapps.github.io/notetrainers/index.html" class="card theme-notes">
         <div>
-          <div class="flex items-start justify-between gap-3 mb-4">
-            <div class="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 shrink-0"></div>
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-400">
-              Coming soon
-            </span>
+          <div class="card-top">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+            </div>
+            <span class="card-badge">Practice</span>
           </div>
-          <div class="h-5 w-2/3 rounded-md bg-slate-200/70 mb-3"></div>
-          <div class="space-y-2">
-            <div class="h-3.5 w-full rounded bg-slate-200/60"></div>
-            <div class="h-3.5 w-4/5 rounded bg-slate-200/60"></div>
-          </div>
+          <h2>Note Trainers</h2>
+          <p>Interactive note recognition and reading practice.</p>
         </div>
-        <div class="mt-6 pt-4 border-t border-slate-200/70">
-          <div class="h-10 w-full rounded-xl bg-slate-100 border border-slate-200/80"></div>
-        </div>
-      </article>
+        <span class="card-link">Open &rarr;</span>
+      </a>
 
-      <!-- Card 3: Blank Placeholder -->
-      <article class="bg-white/60 border-2 border-dashed border-slate-300 rounded-2xl p-6 flex flex-col justify-between min-h-[240px]" aria-label="Placeholder resource card 3">
+      <!-- Card 3: Locardy -->
+      <a href="https://acamapps.github.io/locardy/index.html" class="card theme-locardy">
         <div>
-          <div class="flex items-start justify-between gap-3 mb-4">
-            <div class="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 shrink-0"></div>
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-400">
-              Coming soon
-            </span>
+          <div class="card-top">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                <line x1="2" y1="10" x2="22" y2="10"></line>
+              </svg>
+            </div>
+            <span class="card-badge">App</span>
           </div>
-          <div class="h-5 w-2/3 rounded-md bg-slate-200/70 mb-3"></div>
-          <div class="space-y-2">
-            <div class="h-3.5 w-full rounded bg-slate-200/60"></div>
-            <div class="h-3.5 w-4/5 rounded bg-slate-200/60"></div>
-          </div>
+          <h2>Locardy</h2>
+          <p>Keep and access your loyalty cards in one place.</p>
         </div>
-        <div class="mt-6 pt-4 border-t border-slate-200/70">
-          <div class="h-10 w-full rounded-xl bg-slate-100 border border-slate-200/80"></div>
-        </div>
-      </article>
+        <span class="card-link">Open &rarr;</span>
+      </a>
 
-      <!-- Card 4: Blank Placeholder -->
-      <article class="bg-white/60 border-2 border-dashed border-slate-300 rounded-2xl p-6 flex flex-col justify-between min-h-[240px]" aria-label="Placeholder resource card 4">
+      <!-- Card 4: Escape Rooms -->
+      <a href="https://acamapps.github.io/ers/index.html" class="card theme-escape">
         <div>
-          <div class="flex items-start justify-between gap-3 mb-4">
-            <div class="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 shrink-0"></div>
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-400">
-              Coming soon
-            </span>
+          <div class="card-top">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="7.5" cy="15.5" r="4.5"></circle>
+                <path d="m21 2-9.6 9.6"></path>
+                <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+              </svg>
+            </div>
+            <span class="card-badge">Game</span>
           </div>
-          <div class="h-5 w-2/3 rounded-md bg-slate-200/70 mb-3"></div>
-          <div class="space-y-2">
-            <div class="h-3.5 w-full rounded bg-slate-200/60"></div>
-            <div class="h-3.5 w-4/5 rounded bg-slate-200/60"></div>
-          </div>
+          <h2>Escape Rooms</h2>
+          <p>Solve clues, crack codes, and beat the clock.</p>
         </div>
-        <div class="mt-6 pt-4 border-t border-slate-200/70">
-          <div class="h-10 w-full rounded-xl bg-slate-100 border border-slate-200/80"></div>
-        </div>
-      </article>
+        <span class="card-link">Open &rarr;</span>
+      </a>
 
-      <!-- Card 5: Blank Placeholder -->
-      <article class="bg-white/60 border-2 border-dashed border-slate-300 rounded-2xl p-6 flex flex-col justify-between min-h-[240px]" aria-label="Placeholder resource card 5">
-        <div>
-          <div class="flex items-start justify-between gap-3 mb-4">
-            <div class="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 shrink-0"></div>
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-400">
-              Coming soon
-            </span>
-          </div>
-          <div class="h-5 w-2/3 rounded-md bg-slate-200/70 mb-3"></div>
-          <div class="space-y-2">
-            <div class="h-3.5 w-full rounded bg-slate-200/60"></div>
-            <div class="h-3.5 w-4/5 rounded bg-slate-200/60"></div>
-          </div>
-        </div>
-        <div class="mt-6 pt-4 border-t border-slate-200/70">
-          <div class="h-10 w-full rounded-xl bg-slate-100 border border-slate-200/80"></div>
-        </div>
-      </article>
+      <!-- Card 5: Placeholder -->
+      <div class="card placeholder">
+        <span>Coming soon</span>
+      </div>
 
-      <!-- Card 6: Blank Placeholder -->
-      <article class="bg-white/60 border-2 border-dashed border-slate-300 rounded-2xl p-6 flex flex-col justify-between min-h-[240px]" aria-label="Placeholder resource card 6">
-        <div>
-          <div class="flex items-start justify-between gap-3 mb-4">
-            <div class="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 shrink-0"></div>
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-400">
-              Coming soon
-            </span>
-          </div>
-          <div class="h-5 w-2/3 rounded-md bg-slate-200/70 mb-3"></div>
-          <div class="space-y-2">
-            <div class="h-3.5 w-full rounded bg-slate-200/60"></div>
-            <div class="h-3.5 w-4/5 rounded bg-slate-200/60"></div>
-          </div>
-        </div>
-        <div class="mt-6 pt-4 border-t border-slate-200/70">
-          <div class="h-10 w-full rounded-xl bg-slate-100 border border-slate-200/80"></div>
-        </div>
-      </article>
-    </section>
-  </main>
+      <!-- Card 6: Placeholder -->
+      <div class="card placeholder">
+        <span>Coming soon</span>
+      </div>
+    </main>
+  </div>
 
-  <!-- Footer -->
-  <footer class="w-full py-6 text-center text-xs text-slate-500">
+  <footer>
     acamapps 2027
   </footer>
 </body>
