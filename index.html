@@ -180,6 +180,14 @@
       --badge-color: #67e8f9;
     }
 
+    .theme-football {
+      --accent-grad: linear-gradient(90deg, #22c55e, #a3e635);
+      --accent-glow: rgba(34, 197, 94, 0.28);
+      --accent-border: rgba(74, 222, 128, 0.55);
+      --badge-bg: rgba(34, 197, 94, 0.18);
+      --badge-color: #86efac;
+    }
+
     .card-top {
       display: flex;
       align-items: center;
@@ -367,10 +375,23 @@
         <span class="card-link">Open &rarr;</span>
       </a>
 
-      <!-- Card 5: Placeholder -->
-      <div class="card placeholder">
-        <span>Coming soon</span>
-      </div>
+      <!-- Card 5: Who's Playing? -->
+      <a href="https://acamapps.github.io/football-tracker/index.html" class="card theme-football">
+        <div>
+          <div class="card-top">
+            <div class="icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="m12 7 4.5 3.3-1.7 5.2H9.2l-1.7-5.2L12 7z"></path>
+              </svg>
+            </div>
+            <span class="card-badge">Tracker</span>
+          </div>
+          <h2>Who's Playing?</h2>
+          <p>Daily UK free-to-air football fixtures and TV/streaming schedules.</p>
+        </div>
+        <span class="card-link">Open &rarr;</span>
+      </a>
 
       <!-- Card 6: Placeholder -->
       <div class="card placeholder">
