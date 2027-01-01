@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Multiplayer Game Timer</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#2563eb" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='36' r='22' fill='%232563eb'/%3E%3Ccircle cx='32' cy='36' r='17' fill='%23ffffff'/%3E%3Crect x='26' y='6' width='12' height='6' rx='2' fill='%231f2937'/%3E%3Cpath d='M32 36V24M32 36l9 5' stroke='%231f2937' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
     /* Reset & Base Design Tokens */
@@ -1180,6 +1182,17 @@
           }
         }
       });
+
+      /* -----------------------------
+         Offline Service Worker
+      ------------------------------ */
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {
+            // Ignore when opened via file:// rather than HTTPS/localhost
+          });
+        });
+      }
 
       /* -----------------------------
          Initial Render
